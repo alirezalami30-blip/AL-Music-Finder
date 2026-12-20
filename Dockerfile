@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app.py .
 
-ENV PORT=7860
-EXPOSE 7860
+ENV PORT=3000
+EXPOSE 3000
 
 CMD ["python", "app.py"]
