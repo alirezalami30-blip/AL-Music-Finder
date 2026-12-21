@@ -76,18 +76,33 @@ export default {
     const height = clampDimension(form.get("height"), 1024);
 
     const modelForm = new FormData();
-    modelForm.append("prompt",
-      "Edit the supplied photograph. Follow the user's requested change precisely. " +
-      "Keep the same person, identity, facial features, hair, gender presentation, skin tone, " +
-      "apparent age, body proportions, pose, hands, camera framing, and all unrequested scene details. " +
-      "Change only the specific elements the user asked to change. Do not add people, accessories, " +
-      "logos, text, or objects unless requested. Make the edit photorealistic and naturally integrated. " +
-      "User request: " + prompt
-    );
+    const identityFirstInstructions = [
+      "TASK: Perform a faithful edit of the provided real photograph, not a new image inspired by it.",
+      "PRIORITY 1 — PERSON IDENTITY: The person in the result must remain the very same individual shown in the input photo. Treat identity preservation as more important than style, fashion, beauty, or creative interpretation.",
+      "FACE PRESERVATION: Preserve the original face as closely as possible. Do not redesign, regenerate, beautify, idealize, stylize, age, de-age, or reinterpret it.",
+      "Keep the original face shape, head shape, forehead, hairline, eyebrows, eye shape and spacing, eyelids, nose bridge and tip, nostrils, cheeks, cheekbones, lips, mouth width, teeth if visible, jawline, chin, ears, and all distinctive facial proportions.",
+      "Keep the original expression, gaze direction, head angle, and natural asymmetries. Do not make the person look like a model, celebrity, or a different person.",
+      "Keep the original skin tone and undertone, natural skin texture, freckles, moles, marks, and other visible identifying details. Do not apply face smoothing or artificial makeup unless explicitly requested.",
+      "Keep the same apparent age and gender presentation. Never change either as an unintended side effect.",
+      "PRIORITY 2 — LOCAL EDIT ONLY: Change only the object, clothing, accessory, or background explicitly named in the user's request. Everything else is protected and should remain as close to the source as possible.",
+      "If clothing is requested, edit the clothing only. Keep the person's face, hair, neck, body shape, pose, hands, and background unchanged unless the user separately asks for those changes.",
+      "If the background is requested, replace or edit the background only. Do not alter the person, their outline, face, hair, clothing, pose, or proportions.",
+      "If hair is explicitly requested, change only the hairstyle or hair color requested; do not change the face, hairline identity, age, or expression.",
+      "If an accessory is requested, add or change only that accessory. Do not invent extra jewelry, glasses, hats, logos, or objects.",
+      "COMPOSITION LOCK: Preserve camera angle, perspective, crop, framing, subject position, distance, pose, posture, body proportions, hand position, and number of people.",
+      "LIGHTING AND REALISM: Keep the original lighting direction, shadows, color balance, and photographic texture unless the requested edit requires a natural adjustment. Make edited areas blend realistically with the untouched photo.",
+      "STRICT DO-NOT-CHANGE LIST: No face swap, no identity substitution, no facial reconstruction, no face morphing, no expression change, no eye-color change, no skin-tone shift, no gender change, no age change, no body reshaping, no extra fingers, no missing fingers, no duplicate limbs, no added people, and no unrelated scene changes.",
+      "Do not crop, rotate, mirror, or reframe the photograph unless explicitly requested.",
+      "Do not add text, watermark, signature, border, collage layout, or illustration effects unless explicitly requested.",
+      "Interpret the user's request narrowly. Do not add creative improvements that were not requested. When a requested change conflicts with preserving identity, preserve the identity and make the smallest possible requested change.",
+      "OUTPUT: A natural, photorealistic edit that still clearly depicts the same person and preserves all unrequested details from the original photograph.",
+      "USER'S SPECIFIC EDIT REQUEST (the only intended change): " + prompt
+    ].join("\\n"); 
+    modelForm.append("prompt", identityFirstInstructions);
     modelForm.append("input_image_0", image, image.name || "source-image.jpg");
     modelForm.append("width", String(width));
     modelForm.append("height", String(height));
-    modelForm.append("guidance", "4");
+    modelForm.append("guidance", "5");
 
     try {
       const wrapped = new Response(modelForm);
